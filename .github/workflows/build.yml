@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -5,9 +6,13 @@ on:
   push:
     branches: [ main, master ]
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -18,14 +23,26 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;27.0.12077973 cmake;3.22.1'
+
+      - name: Verify Android NDK
+        run: |
+          test -f "$ANDROID_SDK_ROOT/ndk/27.0.12077973/source.properties"
+          cat "$ANDROID_SDK_ROOT/ndk/27.0.12077973/source.properties"
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew :doom:assembleDebug
+        run: ./gradlew --no-daemon :doom:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: GZDoom-Android-2026-debug
           path: doom/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
