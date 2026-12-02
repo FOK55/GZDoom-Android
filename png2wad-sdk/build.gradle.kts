@@ -7,6 +7,8 @@ android {
     // Matches the consuming GZDoom app (compileSdk 36) — newer AGP rejects very old
     // compileSdk values, and a library should not compile against a newer SDK than its app.
     compileSdk = 36
+    ndkVersion = 
+"27.0.12077973"
 
     defaultConfig {
         // Must be <= the consuming app's minSdk. The GZDoom-for-Android app (:doom)
