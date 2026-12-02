@@ -18,11 +18,19 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Fix gradle.properties and local.properties
+        run: |
+          sed -i '/org.gradle.java.home/d' gradle.properties
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew :doom:assembleDebug
+        run: ./gradlew :doom:assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
